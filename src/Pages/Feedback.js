@@ -1,130 +1,61 @@
 import React from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.min.css';
-import './Feedback.css'; // Custom CSS for additional styling
+import './Feedback.css';
 
-function Feedback() {
-  const teamMembers = [
- 
-    {
-      name: 'Jyoti Kumari',
-      linkedin:'https://www.linkedin.com/in/jyoti-chaudhary-1950a1322/ ',
-      image: 'https://portfolio-omega-lake-37.vercel.app/static/media/HeroImage.efa95b09e2bee45faf37.jpg',
-    },
-  ];
-
+const Feedback = () => {
   return (
     <div className="feedback-container">
-      {/* Hero Section */}
-      <section className="hero-section text-center py-4">
+      <section className="hero-section text-center">
         <div className="container">
-        <h1 className="display-4">About Us</h1>
+          <h1 className="display-4">Feedback & About Us</h1>
           <div className="divider"></div>
-          <h3 className="lead animated-text">
-            "Welcome to <strong>SignFusion</strong>! We are a team of passionate developers dedicated to creating innovative solutions that bridge the communication gap between the hearing and the deaf communities."
-          </h3>
+          <p className="animated-text">
+            We value your feedback! Help us improve Finger Speak AI by sharing your experience.
+            Our mission is to bridge the communication gap using AI-powered sign language translation.
+          </p>
         </div>
       </section>
 
-
-      {/* Team Section */}
-      <section className="team-section py-4">
-        <div className="container">
-          <div className="text-center mb-4">
-            <h2>Our Team</h2>
-            <div className="divider"></div>
-            <h3 className="team-description mx-auto">
-              Meet the passionate individuals behind SignFusion who are dedicated to making communication accessible for everyone.
-            </h3>
-          </div>
-          <div className="row justify-content-center">
-            {teamMembers.map((member, index) => (
-              <div key={index} className="col-md-6 col-lg-3 text-center mb-4">
-                <div className="team-card p-3 shadow rounded-lg">
-                  <img src={member.image} alt={member.name} className="img-fluid rounded-circle mb-3 team-image" />
-                  <h5 className="team-name">{member.name}</h5>
-                  <p className="text-muted team-role">{member.role}</p>
-                  <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm linkedin-btn">
-                    <i className="fa fa-linkedin me-2"></i> LinkedIn
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className="mission-section container text-center my-5">
+        <h2>Our Mission</h2>
+        <div className="divider"></div>
+        <p className="mission-text">
+          To empower the deaf and hard-of-hearing community by providing accessible, 
+          real-time communication tools that translate spoken language into sign language animations.
+        </p>
       </section>
 
-      {/* Mission Section */}
-      <section className="mission-section py-4">
-        <div className="container">
-          <div className="text-center">
-            <h2>Our Mission</h2>
-            <div className="divider"></div>
-            <h3 className="mission-text mx-auto">
-              Our mission is to provide a seamless and intuitive platform for converting text and speech into Indian Sign Language (ISL) using 3D avatar animations. We aim to make communication accessible and inclusive for everyone.
-            </h3>
-          </div>
-        </div>
-      </section>
-
-      {/* What We Do Section */}
-      <section className="what-we-do-section py-4">
-        <div className="container">
-          <div className="text-center">
-            <h2>What We Do</h2>
-            <div className="divider"></div>
-            <h3 className="what-we-do-text mx-auto">
-              We leverage cutting-edge technologies like React, Three.js, and speech recognition to create an interactive and accessible experience. Our platform allows users to input text or speech, which is then translated into ISL gestures performed by a 3D avatar.
-            </h3>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section className="contact-section py-4">
-        <div className="container">
-          <div className="text-center mb-4">
-            <h2>Contact Us</h2>
-            <div className="divider"></div>
-            <h3 className="contact-description mx-auto">
-              Have questions about SignFusion? Want to partner with us? We'd love to hear from you!
-            </h3>
-          </div>
-          <div className="row">
-            <div className="col-md-6 text-center">
-              <p>
-                <a href="mailto:support@signfusion.com" className="contact-link">
-                  <i className="fa fa-envelope me-3"></i> support@signfusion.com
-                </a>
-              </p>
-              <p>
-                <a href="tel:+917903658301" className="contact-link">
-                  <i className="fa fa-phone me-3"></i> +91 7903658301
-                </a>
-              </p>
-            </div>
-            <div className="col-md-6 text-center">
-              <p>
-                <a
-                  href="https://www.linkedin.com/in/himazing/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact-link"
-                >
-                  <img
-                    src="https://static.vecteezy.com/system/resources/previews/017/339/624/original/linkedin-icon-free-png.png"
-                    alt="LinkedIn"
-                    className="linkedin-icon"
-                  />
-                  Follow Us on LinkedIn
-                </a>
-              </p>
+      <section className="team-section container my-5">
+        <h2 className="text-center">Our Team</h2>
+        <div className="divider"></div>
+        <div className="row justify-content-center">
+          <div className="col-md-4 mb-4">
+            <div className="team-card text-center p-4">
+              <img src="https://via.placeholder.com/150" alt="Team Member" className="team-image rounded-circle mb-3" />
+              <h3 className="team-name">Jyoti Kumari</h3>
+              <p className="team-role">Tech Lead</p>
+              <p className="team-description">Lead developer focused on AI and 3D animations.</p>
+              <a href="https://www.linkedin.com/in/jyoti-chaudhary-1950a1322/" className="btn btn-primary linkedin-btn" target="_blank" rel="noopener noreferrer">
+                <i className="fa fa-linkedin mr-2"></i> LinkedIn
+              </a>
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="contact-section container text-center my-5">
+        <h2>Contact Us</h2>
+        <div className="divider"></div>
+        <p className="contact-description">
+          Have questions or suggestions? Reach out to us at:
+          <br />
+          <strong>Email:</strong> support@signfusion.com
+          <br />
+          <strong>Phone:</strong> +91 9266082876
+        </p>
       </section>
     </div>
   );
-}
+};
 
 export default Feedback;
+

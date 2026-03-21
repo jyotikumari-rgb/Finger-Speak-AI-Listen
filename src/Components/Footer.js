@@ -26,14 +26,14 @@ function Footer() {
                         <div className="col-md-4 col-lg-4 col-xl-4 mx-auto mb-4">
                             <h6 className="text-uppercase font-weight-bold">Our Team</h6>
                             <hr className="deep-purple accent-2 mb-4 mt-0 d-inline-block mx-auto" style={{ width: '60px' }} />
-                            <p>Himanshu Kumar - Tech Lead</p>
+                            <p>Jyoti Kumari - Tech Lead</p>
                         </div>
 
                         <div className="col-md-4 col-lg-4 col-xl-4 mx-auto mb-md-0 mb-4">
                             <h6 className="text-uppercase font-weight-bold">Contact</h6>
                             <hr className="deep-purple accent-2 mb-4 mt-0 d-inline-block mx-auto" style={{ width: '60px' }} />
                             <p><i className="fa fa-envelope me-3 ms-0"></i> support@signfusion.com</p>
-                            <p><i className="fa fa-phone me-3 ms-0"></i> +91 7903658301</p>
+                            <p><i className="fa fa-phone me-3 ms-0"></i> +91 9266082876</p>
                         </div>
                     </div>
                 </div>
