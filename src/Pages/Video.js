@@ -1,6 +1,6 @@
 import '../App.css';
 import axios from 'axios';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from 'react-router-dom';
 import Slider from 'react-input-slider';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -28,22 +28,12 @@ function Video() {
   const [invalidId, setInvalidId] = useState(false);
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
-  const [selectedPlatform, setSelectedPlatform] = useState(null);
-  const [videoUrl, setVideoUrl] = useState("");
-  const [embedUrl, setEmbedUrl] = useState("");
 
   const params = useParams();
   const componentRef = useRef({});
   const { current: ref } = componentRef;
 
-  let id = React.createRef();
-
-  const socialPlatforms = [
-    { name: "YouTube", id: "youtube" },
-    { name: "Instagram", id: "instagram" },
-    { name: "Vimeo", id: "vimeo" },
-    { name: "Dailymotion", id: "dailymotion" },
-  ];
+  const idRef = useRef(null);
 
   useEffect(() => {
     ref.flag = false;
@@ -67,8 +57,11 @@ function Video() {
 
     ref.renderer = new THREE.WebGLRenderer({ antialias: true });
     ref.renderer.setSize(window.innerWidth * 0.57, window.innerHeight - 70);
-    document.getElementById("canvas").innerHTML = "";
-    document.getElementById("canvas").appendChild(ref.renderer.domElement);
+    const canvas = document.getElementById("canvas");
+    if (canvas) {
+      canvas.innerHTML = "";
+      canvas.appendChild(ref.renderer.domElement);
+    }
 
     ref.camera.position.z = 1.6;
     ref.camera.position.y = 1.4;
@@ -91,19 +84,21 @@ function Video() {
       }
     );
 
-    id.current.value = params.videoId;
-  }, [ref, bot]);
+    if (idRef.current && params.videoId) {
+      idRef.current.value = params.videoId;
+    }
+  }, [ref, bot, params.videoId]);
 
-  ref.animate = () => {
+  const animate = useCallback(() => {
     if (ref.animations.length === 0) {
       ref.pending = false;
       return;
     }
-    requestAnimationFrame(ref.animate);
+    requestAnimationFrame(animate);
     if (ref.animations[0].length) {
       if (!ref.flag) {
         if (ref.animations[0][0] === 'add-text') {
-          setText(text + ref.animations[0][1]);
+          setText((prevText) => prevText + ref.animations[0][1]);
           ref.animations.shift();
         } else {
           for (let i = 0; i < ref.animations[0].length;) {
@@ -130,9 +125,11 @@ function Video() {
       ref.animations.shift();
     }
     ref.renderer.render(ref.scene, ref.camera);
-  };
+  }, [ref, speed, pause]);
 
-  const sign = (str) => {
+  ref.animate = animate;
+
+  const sign = useCallback((str) => {
     str = str.toUpperCase();
     var strWords = str.split(' ');
     setText('');
@@ -147,16 +144,16 @@ function Video() {
             ref.animations.push(['add-text', ch + ' ']);
           else
             ref.animations.push(['add-text', ch]);
-          alphabets[ch](ref);
+          if (alphabets[ch]) alphabets[ch](ref);
         }
       }
     }
-  };
+  }, [ref]);
 
   const animateFromID = () => {
-    const videoID = id.current.value;
+    if (!idRef.current) return;
+    const videoID = idRef.current.value;
     axios.get(`${baseURL}/videos/${videoID}`).then((res) => {
-      console.log(res.data);
       setTitle(res.data.title);
       setDesc(res.data.desc);
       sign(res.data.content);
@@ -166,51 +163,6 @@ function Video() {
     });
   };
 
-  const extractVideoId = (url, platform) => {
-    try {
-      if (platform === "youtube") {
-        const match = url.match(/(?:v=|youtu\.be\/|\/embed\/|watch\?v=|&v=)([A-Za-z0-9_-]{11})/);
-        return match ? match[1] : null;
-      } else if (platform === "instagram") {
-        return url.includes("/reel/") || url.includes("/p/") ? url.split("?")[0] + "embed/" : null;
-      } else if (platform === "vimeo") {
-        const match = url.match(/(?:vimeo\.com\/)(\d+)/);
-        return match ? match[1] : null;
-      } else if (platform === "dailymotion") {
-        const match = url.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
-        return match ? match[1] : null;
-      }
-    } catch (error) {
-      console.error("Error extracting video ID:", error);
-    }
-    return null;
-  };
-
-  const handlePlatformClick = (platform) => {
-    setSelectedPlatform(platform);
-    setVideoUrl("");
-    setEmbedUrl("");
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!selectedPlatform || !videoUrl) return;
-
-    const videoId = extractVideoId(videoUrl, selectedPlatform.id);
-    if (!videoId) {
-      alert("Invalid URL. Please enter a valid video link for the selected platform.");
-      return;
-    }
-
-    const embedUrls = {
-      youtube: `https://www.youtube.com/embed/${videoId}`,
-      instagram: `${videoId}`,
-      vimeo: `https://player.vimeo.com/video/${videoId}`,
-      dailymotion: `https://www.dailymotion.com/embed/video/${videoId}`,
-    };
-    setEmbedUrl(embedUrls[selectedPlatform.id]);
-  };
-
   return (
     <div className='container-fluid'>
       <div className='row'>
@@ -218,7 +170,7 @@ function Video() {
           <label className='label-style'>
             Video ID
           </label>
-          <input ref={id} placeholder='Video ID' className='w-100 input-style' />
+          <input ref={idRef} placeholder='Video ID' className='w-100 input-style' />
           <button onClick={animateFromID} className='btn btn-primary w-100 btn-style btn-start mb-3'>
             Start Video
           </button>

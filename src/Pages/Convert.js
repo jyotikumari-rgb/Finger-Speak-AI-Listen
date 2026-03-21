@@ -1,5 +1,5 @@
 import '../App.css';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Slider from 'react-input-slider';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'font-awesome/css/font-awesome.min.css';
@@ -27,8 +27,8 @@ function Convert() {
   const componentRef = useRef({});
   const { current: ref } = componentRef;
 
-  let textFromAudio = React.createRef();
-  let textFromInput = React.createRef();
+  const textFromAudio = useRef(null);
+  const textFromInput = useRef(null);
 
   const {
     transcript,
@@ -65,8 +65,11 @@ function Convert() {
     );
     ref.renderer.setSize(window.innerWidth * 0.57, window.innerHeight - 70);
 
-    document.getElementById('canvas').innerHTML = '';
-    document.getElementById('canvas').appendChild(ref.renderer.domElement);
+    const canvas = document.getElementById('canvas');
+    if (canvas) {
+      canvas.innerHTML = '';
+      canvas.appendChild(ref.renderer.domElement);
+    }
 
     ref.camera.position.z = 1.6;
     ref.camera.position.y = 1.4;
@@ -88,14 +91,14 @@ function Convert() {
         console.log(xhr);
       }
     );
-  }, [ref, bot]);
+  }, [ref, bot, browserSupportsSpeechRecognition]);
 
-  ref.animate = () => {
+  const animate = useCallback(() => {
     if (ref.animations.length === 0) {
       ref.pending = false;
       return;
     }
-    requestAnimationFrame(ref.animate);
+    requestAnimationFrame(animate);
     if (ref.animations[0].length) {
       if (!ref.flag) {
         if (ref.animations[0][0] === 'add-text') {
@@ -132,9 +135,12 @@ function Convert() {
       ref.animations.shift();
     }
     ref.renderer.render(ref.scene, ref.camera);
-  };
+  }, [ref, speed, pause]);
 
-  const sign = (inputRef) => {
+  ref.animate = animate;
+
+  const sign = useCallback((inputRef) => {
+    if (!inputRef.current) return;
     var str = inputRef.current.value.toUpperCase();
     var strWords = str.split(' ');
     setText('');
@@ -147,11 +153,11 @@ function Convert() {
         for (const [index, ch] of word.split('').entries()) {
           if (index === word.length - 1) ref.animations.push(['add-text', ch + ' ']);
           else ref.animations.push(['add-text', ch]);
-          alphabets[ch](ref);
+          if (alphabets[ch]) alphabets[ch](ref);
         }
       }
     }
-  };
+  }, [ref]);
 
   const startListening = () => {
     SpeechRecognition.startListening({ continuous: true });
@@ -162,7 +168,7 @@ function Convert() {
   };
 
   useEffect(() => {
-    if (transcript) {
+    if (transcript && textFromAudio.current) {
       textFromAudio.current.value = transcript;
     }
   }, [transcript]);
@@ -195,7 +201,7 @@ function Convert() {
               Clear
             </button>
           </div>
-          <textarea rows={3} ref={textFromAudio} value={transcript} placeholder="Speech input ..." className="w-100 input-style" />
+          <textarea rows={3} ref={textFromAudio} placeholder="Speech input ..." className="w-100 input-style" />
            <button
             onClick={() => {
               sign(textFromAudio);

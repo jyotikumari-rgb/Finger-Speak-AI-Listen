@@ -1,6 +1,6 @@
 import '../App.css'
 import axios from 'axios';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from 'react-router-dom'
 import Slider from 'react-input-slider';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -22,7 +22,7 @@ import { Button, Modal } from "react-bootstrap";
 import { baseURL } from '../Config/config'
 
 
-function Video() {
+function Videos() {
   const [text, setText] = useState("");
   const [bot, setBot] = useState(ybot);
   const [speed, setSpeed] = useState(0.1);
@@ -36,7 +36,7 @@ function Video() {
   const componentRef = useRef({});
   const { current: ref } = componentRef;
 
-  let id = React.createRef();
+  const idRef = useRef(null);
 
   useEffect(() => {
 
@@ -62,8 +62,11 @@ function Video() {
 
     ref.renderer = new THREE.WebGLRenderer({ antialias: true });
     ref.renderer.setSize(window.innerWidth*0.57, window.innerHeight - 70);
-    document.getElementById("canvas").innerHTML = "";
-    document.getElementById("canvas").appendChild(ref.renderer.domElement);
+    const canvas = document.getElementById("canvas");
+    if (canvas) {
+      canvas.innerHTML = "";
+      canvas.appendChild(ref.renderer.domElement);
+    }
 
     ref.camera.position.z = 1.6;
     ref.camera.position.y = 1.4;
@@ -86,20 +89,22 @@ function Video() {
       }
     );
 
-    id.current.value=params.videoId
+    if (idRef.current && params.videoId) {
+      idRef.current.value = params.videoId;
+    }
 
-  }, [ref, bot]);
+  }, [ref, bot, params.videoId]);
 
-  ref.animate = () => {
+  const animate = useCallback(() => {
     if(ref.animations.length === 0){
         ref.pending = false;
       return ;
     }
-    requestAnimationFrame(ref.animate);
+    requestAnimationFrame(animate);
     if(ref.animations[0].length){
         if(!ref.flag) {
           if(ref.animations[0][0]==='add-text'){
-            setText(text + ref.animations[0][1]);
+            setText((prevText) => prevText + ref.animations[0][1]);
             ref.animations.shift();
           }
           else{
@@ -130,9 +135,11 @@ function Video() {
       ref.animations.shift();
     }
     ref.renderer.render(ref.scene, ref.camera);
-  }
+  }, [ref, speed, pause]);
 
-  const sign = (str) => {
+  ref.animate = animate;
+
+  const sign = useCallback((str) => {
     str = str.toUpperCase();
     var strWords = str.split(' ');
     setText('')
@@ -149,15 +156,16 @@ function Video() {
             ref.animations.push(['add-text', ch+' ']);
           else 
             ref.animations.push(['add-text', ch]);
-          alphabets[ch](ref);
+          if (alphabets[ch]) alphabets[ch](ref);
           
         }
       }
     }
-  }
+  }, [ref]);
 
   const animateFromID = () => {
-      const videoID = id.current.value;
+      if (!idRef.current) return;
+      const videoID = idRef.current.value;
       axios.get(`${baseURL}/videos/${videoID}`).then((res) => {
         console.log(res.data)
         setTitle(res.data.title)
@@ -176,7 +184,7 @@ function Video() {
           <label className='label-style'>
               Video ID
           </label>
-          <input ref={id} splaceholder='Video ID' className='w-100 input-style' />
+          <input ref={idRef} placeholder='Video ID' className='w-100 input-style' />
           <button onClick={animateFromID} className='btn btn-primary w-100 btn-style btn-start mb-3'>
               Start Video
           </button>
@@ -243,4 +251,4 @@ function Video() {
   )
 }
 
-export default Video;
+export default Videos;
